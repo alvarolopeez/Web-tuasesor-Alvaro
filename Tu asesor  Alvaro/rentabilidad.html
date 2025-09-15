@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Rentabilidad PRO | Tu Asesor Álvaro</title>
+
+    <!-- 1. Cargar nuestras fuentes desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+
+        <!-- Bloque de Autenticación -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.7/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.6.7/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyA78OwJGC3Wt3l8UOBvH4tqEom8W4o3qII",
+  authDomain: "web-alvaro-inmo.firebaseapp.com",
+  projectId: "web-alvaro-inmo",
+  storageBucket: "web-alvaro-inmo.firebasestorage.app", // <-- ESTA ES LA LÍNEA CORRECTA
+  messagingSenderId: "380224636452",
+  appId: "1:380224636452:web:def2556143a2a0423ffab1"
+};
+
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                // Si no hay un usuario con sesión iniciada, redirige a la página de acceso.
+                // Le pasamos la página actual como parámetro para saber a dónde volver.
+                const currentPage = window.location.pathname.split('/').pop();
+                window.location.href = `acceso.html?redirect=${currentPage}`;
+            }
+            // Si hay un usuario, no se hace nada y la página se carga con normalidad.
+        });
+    </script>
+
+    <!-- 2. Cargar Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Cargar Chart.js y el plugin para etiquetas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <!-- 3. Nuestro CSS personalizado -->
+    <style>
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #F8F9FA;
+            color: #2C3E50;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background-image: url('https://i.ibb.co/mr2MtcMF/tania-mousinho-d-Mi3pqiqhsw-unsplash-1.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            filter: grayscale(100%);
+            opacity: 0.15;
+        }
+
+        h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
+        .header-floating { margin: 1rem; }
+        @media (min-width: 768px) { .header-floating { margin: 1rem 1.5rem; } }
+
+        .glass-effect {
+            background-color: rgba(44, 62, 80, 0.85);
+            backdrop-filter: blur(14px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-link {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover {
+            transform: translateY(-2px);
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .btn-primary {
+            background-color: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Estilos para la calculadora avanzada */
+        .form-input {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(44, 62, 80, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #2C3E50;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #587C9A;
+            box-shadow: 0 0 0 3px rgba(88, 124, 154, 0.3);
+        }
+        .form-label {
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+            display: block;
+            font-size: 0.875rem;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            border: 1px solid rgba(44, 62, 80, 0.2);
+        }
+        .input-group input {
+             border: none;
+             background: transparent;
+        }
+        .input-group-text {
+            padding: 0 12px;
+            color: #4a5568;
+        }
+
+        /* Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #7f8c8d; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #27ae60; }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- ==== INICIO DEL ENCABEZADO (Reutilizado) ==== -->
+    <header class="sticky top-0 left-0 right-0 z-50">
+        <div class="header-floating">
+            <nav class="glass-effect px-4 sm:px-6 py-4 flex justify-between items-center">
+                <div class="font-bold text-xl sm:text-2xl text-white"><a href="index.html">Tu asesor | Álvaro</a></div>
+                <div class="hidden md:flex items-center space-x-4 text-white font-semibold text-lg">
+                    <a href="index.html" class="nav-link">Comprar</a>
+                    <a href="index.html#valuation" class="nav-link">Vender</a>
+                    <div class="relative group">
+                        <button class="nav-link flex items-center">Servicios
+                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div class="absolute top-full left-1/2 -translate-x-1/2 pt-2 w-64 hidden group-hover:block transition-all duration-300">
+                            <div class="glass-effect rounded-lg shadow-xl p-2">
+                                <a href="index.html#services" class="block w-full text-left px-4 py-2 rounded-md hover:bg-white/20">Nuestros Servicios</a>
+                                <a href="plusvalia.html" class="block w-full text-left px-4 py-2 rounded-md hover:bg-white/20">Calculadora de Plusvalía</a>
+                                <a href="rentabilidad.html" class="block w-full text-left px-4 py-2 rounded-md hover:bg-white/20">Calculadora de Rentabilidad</a>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="blog.html" class="nav-link">Blog</a>
+                </div>
+                <div class="hidden md:block"><a href="contacto.html" class="btn btn-primary">Contáctanos</a></div>
+                <div class="md:hidden"><button id="mobile-menu-button" class="text-white text-3xl">☰</button></div>
+            </nav>
+        </div>
+    </header>
+    <!-- ==== FIN DEL ENCABEZADO ==== -->
+
+    <!-- ==== INICIO MENÚ MÓVIL (Reutilizado) ==== -->
+    <div id="mobile-menu" class="hidden fixed inset-0 z-[60]">
+        <div class="glass-effect w-full h-full flex flex-col items-center justify-center">
+            <button id="close-menu-button" class="absolute top-6 right-6 text-white text-4xl">×</button>
+            <a href="comprar.html" class="nav-link text-3xl text-white my-4">Comprar</a>
+            <a href="index.html#valuation" class="nav-link text-3xl text-white my-4">Vender</a>
+            <a href="index.html#services" class="nav-link text-3xl text-white my-4">Servicios</a>
+            <a href="#valuation" class="nav-link text-3xl text-white my-4">Vender</a>
+            <div class="text-center">
+                <a href="#services" class="nav-link text-3xl text-white my-4 block">Servicios</a>
+                <a href="plusvalia.html" class="text-xl text-white my-2 block hover:underline">Calculadora de Plusvalía</a>
+                <a href="rentabilidad.html" class="text-xl text-white my-2 block hover:underline">Calculadora de Rentabilidad</a>
+            </div>
+            <a href="contacto.html" class="nav-link text-3xl text-white my-4">Contacto</a>
+            <a href="blog.html" class="nav-link text-3xl text-white my-4">Blog</a>
+        </div>
+    </div>
+    <!-- ==== FIN MENÚ MÓVIL ==== -->
+    
+    <main class="py-24 sm:py-32">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h1 class="text-3xl sm:text-5xl font-bold text-[#2C3E50]">Simulador de Inversión Inmobiliaria</h1>
+                <p class="mt-4 text-lg sm:text-xl max-w-3xl mx-auto text-[#3e576c]">Una herramienta profesional para analizar la rentabilidad de una propiedad en alquiler, incluyendo financiación, impuestos y gastos.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- Columna Izquierda: Entradas de Datos -->
+                <div class="lg:col-span-2 glass-effect p-6 md:p-8 space-y-6 self-start">
+                    <!-- Datos de Compra -->
+                    <div>
+                        <h3 class="text-xl font-bold text-white border-b border-white/20 pb-2 mb-4">1. Datos de Compraventa</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div><label for="precio-compra" class="form-label">Precio Compra</label><div class="input-group"><input type="number" id="precio-compra" value="120000" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div><label for="coste-reforma" class="form-label">Reforma</label><div class="input-group"><input type="number" id="coste-reforma" value="5000" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div><label for="comunidad-autonoma" class="form-label">Com. Autónoma</label><select id="comunidad-autonoma" class="form-input"></select></div>
+                            <div><label for="gastos-notaria" class="form-label">Notaría</label><div class="input-group"><input type="number" id="gastos-notaria" value="600" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div><label for="gastos-registro" class="form-label">Registro</label><div class="input-group"><input type="number" id="gastos-registro" value="400" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div><label for="gastos-gestoria" class="form-label">Gestoría</label><div class="input-group"><input type="number" id="gastos-gestoria" value="300" class="form-input"><span class="input-group-text">€</span></div></div>
+                        </div>
+                    </div>
+
+                    <!-- Financiación -->
+                    <div>
+                        <div class="flex justify-between items-center border-b border-white/20 pb-2 mb-4">
+                            <h3 class="text-xl font-bold text-white">2. Financiación</h3>
+                            <label class="switch"><input type="checkbox" id="toggle-hipoteca" checked><span class="slider"></span></label>
+                        </div>
+                        <div id="hipoteca-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                             <div><label for="gastos-tasacion" class="form-label">Tasación</label><div class="input-group"><input type="number" id="gastos-tasacion" value="300" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div>
+                                <label for="porcentaje-financiado" class="form-label">% Financiado</label>
+                                <div class="flex items-center space-x-2"><input type="range" id="porcentaje-financiado" min="0" max="100" value="80" class="w-full"><span id="porcentaje-financiado-valor" class="text-white font-bold w-12 text-center">80%</span></div>
+                            </div>
+                            <div>
+                                <label for="tipo-interes" class="form-label">Interés Anual</label>
+                                <div class="input-group"><input type="number" step="0.01" id="tipo-interes" value="3.5" class="form-input"><span class="input-group-text">%</span></div>
+                            </div>
+                            <div>
+                                <label for="plazo-hipoteca" class="form-label">Plazo (Años)</label>
+                                <div class="flex items-center space-x-2"><input type="range" id="plazo-hipoteca" min="5" max="40" value="30" class="w-full"><span id="plazo-hipoteca-valor" class="text-white font-bold w-12 text-center">30a</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alquiler -->
+                    <div>
+                        <h3 class="text-xl font-bold text-white border-b border-white/20 pb-2 mb-4">3. Alquiler e Impuestos</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div><label for="alquiler-mensual" class="form-label">Alquiler Mensual</label><div class="input-group"><input type="number" id="alquiler-mensual" value="750" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div><label for="gastos-comunidad" class="form-label">Comunidad (Anual)</label><div class="input-group"><input type="number" id="gastos-comunidad" value="600" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div><label for="gastos-ibi" class="form-label">IBI (Anual)</label><div class="input-group"><input type="number" id="gastos-ibi" value="350" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div><label for="gastos-seguro-hogar" class="form-label">Seguro Hogar (Anual)</label><div class="input-group"><input type="number" id="gastos-seguro-hogar" value="250" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div><label for="gastos-mantenimiento" class="form-label">Mantenimiento (Anual)</label><div class="input-group"><input type="number" id="gastos-mantenimiento" value="300" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div><label for="gastos-seguro-impago" class="form-label">Seguro Impago (Anual)</label><div class="input-group"><input type="number" id="gastos-seguro-impago" value="400" class="form-input"><span class="input-group-text">€</span></div></div>
+                            <div class="sm:col-span-2">
+                                <label for="tramo-irpf-general" class="form-label">Tu Salario Bruto Anual (para IRPF)</label>
+                                <select id="tramo-irpf-general" class="form-input">
+                                    <option value="0">0€ - 12.450€</option>
+                                    <option value="12450">12.450€ - 20.200€</option>
+                                    <option value="20200" selected>20.200€ - 35.200€</option>
+                                    <option value="35200">35.200€ - 60.000€</option>
+                                    <option value="60000">Más de 60.000€</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Resultados y Gráficos -->
+                <div class="lg:col-span-3 space-y-8">
+                    <div class="glass-effect p-6 text-white">
+                        <h3 class="text-xl font-bold mb-4 text-center">Métricas Clave de la Inversión</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                            <div><div class="text-2xl md:text-3xl font-bold" id="rentabilidad-neta-kpi">-</div><div class="text-sm opacity-80">Rentabilidad Neta</div></div>
+                            <div><div class="text-2xl md:text-3xl font-bold" id="roi-kpi">-</div><div class="text-sm opacity-80">ROI (Cash-on-Cash)</div></div>
+                            <div><div class="text-2xl md:text-3xl font-bold" id="cashflow-kpi">-</div><div class="text-sm opacity-80">Cashflow Mensual</div></div>
+                            <div><div class="text-2xl md:text-3xl font-bold" id="inversion-kpi">-</div><div class="text-sm opacity-80">Aportación Inicial</div></div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-effect p-6 text-white space-y-3">
+                        <h3 class="text-xl font-bold text-center">Resumen Financiero del Primer Año</h3>
+                        <div class="flex justify-between border-t border-white/20 pt-2"><span class="opacity-80">Ingresos Anuales por Alquiler</span><span id="out-ingresos" class="font-bold"></span></div>
+                        <div class="flex justify-between"><span class="opacity-80">Gastos Anuales (Fijos + Hipoteca)</span><span id="out-gastos-anuales" class="font-bold text-yellow-300"></span></div>
+                        <div class="flex justify-between border-t border-white/20 pt-2"><span class="opacity-80 font-semibold">Beneficio Bruto (antes de impuestos)</span><span id="out-beneficio-bruto" class="font-bold"></span></div>
+                        <div class="flex justify-between text-sm"><span class="opacity-80 pl-4">Base Imponible IRPF (con reducción del 60%)</span><span id="out-base-irpf" class="font-bold"></span></div>
+                        <div class="flex justify-between text-sm"><span class="opacity-80 pl-4">Tipo Impositivo IRPF Aplicado</span><span id="out-tipo-irpf" class="font-bold"></span></div>
+                        <div class="flex justify-between"><span class="opacity-80">Impuestos (IRPF) a Pagar</span><span id="out-irpf" class="font-bold text-yellow-300"></span></div>
+                        <div class="flex justify-between font-bold text-lg border-t border-white/20 pt-2"><span>Beneficio Neto Anual (Cashflow)</span><span id="out-beneficio-neto" class="text-green-300"></span></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="glass-effect p-4 h-[350px]"><canvas id="inversionChart"></canvas></div>
+                        <div class="glass-effect p-4 h-[350px]"><canvas id="cashflowChart"></canvas></div>
+                    </div>
+                    <div class="glass-effect p-4 h-[350px]"><canvas id="hipotecaChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==== PIE DE PÁGINA (Reutilizado) ==== -->
+    <footer class="bg-[#2C3E50] text-white">
+        <div class="container mx-auto px-4 py-16">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
+                 <div>
+                    <h3 class="font-bold text-2xl">Tu asesor | Álvaro</h3>
+                    <p class="mt-4 text-gray-400">Acompañándote en el proceso de compra o venta de tu hogar en Sevilla.</p>
+                    <div class="flex justify-center md:justify-start space-x-4 mt-6">
+                        <a href="#" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.04c-5.5 0-10 4.49-10 10s4.5 10 10 10 10-4.49 10-10-4.5-10-10-10zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z M 15 8 H 11 v 2 h 2 c 1.1 0 2 .9 2 2 v 2 c 0 1.1 -0.9 2 -2 2 H 9 v -2 h 4 v -2 H 9 V 8 h 6 z" /></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22.46,6C21.69,6.35 20.86,6.58 20,6.69C20.88,6.16 21.56,5.32 21.88,4.31C21.05,4.81 20.13,5.16 19.16,5.36C18.37,4.5 17.26,4 16,4C13.65,4 11.73,5.92 11.73,8.29C11.73,8.63 11.77,8.96 11.84,9.27C8.28,9.09 5.11,7.38 3,4.79C2.63,5.42 2.42,6.16 2.42,6.94C2.42,8.43 3.17,9.75 4.33,10.5C3.62,10.48 2.96,10.28 2.38,10V10.03C2.38,12.11 3.86,13.85 5.82,14.24C5.46,14.34 5.08,14.39 4.69,14.39C4.42,14.39 4.15,14.36 3.89,14.31C4.43,16 6,17.26 7.89,17.29C6.43,18.45 4.58,19.13 2.56,19.13C2.22,19.13 1.88,19.11 1.54,19.07C3.44,20.29 5.7,21 8.12,21C16,21 20.33,14.46 20.33,8.79C20.33,8.6 20.33,8.42 20.32,8.23C21.16,7.63 21.88,6.87 22.46,6Z" /></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3H19M18.5,18.5V13.2A3.26,3.26 0 0,0 15.24,9.94C14.39,9.94 13.4,10.46 12.92,11.24V10.13H10.13V18.5H12.92V13.57C12.92,12.8 13.54,12.17 14.31,12.17C15.08,12.17 15.71,12.8 15.71,13.57V18.5H18.5M6.88,8.56A1.68,1.68 0 0,0 8.56,6.88C8.56,6 8,5.44 7.22,5.44C6.44,5.44 5.88,6 5.88,6.88C5.88,7.76 6.44,8.56 7.22,8.56M8.56,18.5V10.13H5.88V18.5H8.56Z" /></svg></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Navegación</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="index.html" class="hover:text-white">Comprar</a></li>
+                        <li><a href="index.html#valuation" class="hover:text-white">Vender</a></li>
+                        <li><a href="index.html#services" class="hover:text-white">Servicios</a></li>
+                        <li><a href="#" class="hover:text-white">Blog</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Contacto</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="tel:+34000000000" class="hover:text-white">+34 000 000 000</a></li>
+                        <li><a href="mailto:hola@tuasesoralvaro.com" class="hover:text-white">hola@tuasesoralvaro.com</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Ubicación</h4>
+                    <div class="rounded-lg overflow-hidden h-32">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3169.957632610264!2d-5.99268688469389!3d37.38909247983086!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd126c0b1e4f4f5d%3A0x2e06a3f1a0a5d2d!2sAv.%20de%20S%C3%A1nchez%20Pizju%C3%A1n%2C%2028%2C%2041009%20Sevilla%2C%20Espa%C3%B1a!5e0!3m2!1ses!2sus!4v1693670400000!5m2!1ses!2sus" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12 pt-8 border-t border-gray-700 text-center text-gray-500 text-sm">
+                <p>&copy; 2024 Tu Asesor | Álvaro. Todos los derechos reservados.</p>
+                <p class="mt-2"><a href="#" class="hover:text-white">Política de Privacidad</a> | <a href="#" class="hover:text-white">Aviso Legal</a></p>
+            </div>
+        </div>
+    </footer>
+    <!-- ==== FIN PIE DE PÁGINA ==== -->
+
+    <!-- Nuestro JavaScript para la interactividad -->
+    <script>
+        // Lógica para Menú Móvil
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const closeMenuButton = document.getElementById('close-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', () => { mobileMenu.classList.remove('hidden'); });
+        closeMenuButton.addEventListener('click', () => { mobileMenu.classList.add('hidden'); });
+
+        // --- Lógica para la Calculadora de Rentabilidad ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const itpData = {
+                'Andalucía': 0.07, 'Aragón': 0.08, 'Asturias': 0.08, 'Baleares': 0.08, 'Canarias': 0.065,
+                'Cantabria': 0.10, 'Castilla - La Mancha': 0.09, 'Castilla y León': 0.08, 'Cataluña': 0.10,
+                'Ceuta': 0.06, 'Comunidad de Madrid': 0.06, 'Comunidad Valenciana': 0.10, 'Extremadura': 0.08,
+                'Galicia': 0.10, 'La Rioja': 0.07, 'Melilla': 0.06, 'Murcia': 0.08, 'Navarra': 0.06, 'País Vasco': 0.04
+            };
+            const irpfTramos = [
+                { limit: 12450, rate: 0.19 }, { limit: 20200, rate: 0.24 }, { limit: 35200, rate: 0.30 },
+                { limit: 60000, rate: 0.37 }, { limit: Infinity, rate: 0.45 }
+            ];
+
+            const comunidadSelect = document.getElementById('comunidad-autonoma');
+            for (const key in itpData) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = key;
+                if(key === 'Andalucía') option.selected = true;
+                comunidadSelect.appendChild(option);
+            }
+            
+            const allInputs = document.querySelectorAll('input, select');
+            allInputs.forEach(input => input.addEventListener('input', updateCalculations));
+
+            const plazoSlider = document.getElementById('plazo-hipoteca');
+            const financiadoSlider = document.getElementById('porcentaje-financiado');
+            plazoSlider.addEventListener('input', () => {
+                document.getElementById('plazo-hipoteca-valor').textContent = plazoSlider.value + 'a';
+            });
+            financiadoSlider.addEventListener('input', () => {
+                document.getElementById('porcentaje-financiado-valor').textContent = financiadoSlider.value + '%';
+            });
+            
+            const hipotecaToggle = document.getElementById('toggle-hipoteca');
+            hipotecaToggle.addEventListener('change', () => {
+                document.getElementById('hipoteca-inputs').style.display = hipotecaToggle.checked ? 'grid' : 'none';
+                updateCalculations();
+            });
+            
+            Chart.register(ChartDataLabels);
+            let inversionChart, cashflowChart, hipotecaChart;
+
+            function formatCurrency(value) {
+                return value.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            }
+            
+            const calculateIRPF = (base) => {
+                let tax = 0;
+                let remaining = base;
+                for (let i = 0; i < irpfTramos.length; i++) {
+                    const prevLimit = i > 0 ? irpfTramos[i - 1].limit : 0;
+                    if (remaining > 0) {
+                        const taxableInBracket = Math.min(remaining, irpfTramos[i].limit - prevLimit);
+                        tax += taxableInBracket * irpfTramos[i].rate;
+                        remaining -= taxableInBracket;
+                    }
+                }
+                return tax;
+            };
+
+            function updateCalculations() {
+                // Leer valores
+                const precioCompra = parseFloat(document.getElementById('precio-compra').value) || 0;
+                const comunidad = document.getElementById('comunidad-autonoma').value;
+                const gastosNotaria = parseFloat(document.getElementById('gastos-notaria').value) || 0;
+                const gastosRegistro = parseFloat(document.getElementById('gastos-registro').value) || 0;
+                const gastosGestoria = parseFloat(document.getElementById('gastos-gestoria').value) || 0;
+                const gastosTasacion = parseFloat(document.getElementById('gastos-tasacion').value) || 0;
+                const costeReforma = parseFloat(document.getElementById('coste-reforma').value) || 0;
+                
+                const conHipoteca = document.getElementById('toggle-hipoteca').checked;
+                const porcentajeFinanciado = parseFloat(document.getElementById('porcentaje-financiado').value) / 100 || 0;
+                const tipoInteres = parseFloat(document.getElementById('tipo-interes').value) / 100 || 0;
+                const plazoAnios = parseInt(document.getElementById('plazo-hipoteca').value) || 0;
+                
+                const alquilerMensual = parseFloat(document.getElementById('alquiler-mensual').value) || 0;
+                const gastosComunidad = parseFloat(document.getElementById('gastos-comunidad').value) || 0;
+                const gastosIbi = parseFloat(document.getElementById('gastos-ibi').value) || 0;
+                const gastosSeguroHogar = parseFloat(document.getElementById('gastos-seguro-hogar').value) || 0;
+                const gastosMantenimiento = parseFloat(document.getElementById('gastos-mantenimiento').value) || 0;
+                const gastosSeguroImpago = parseFloat(document.getElementById('gastos-seguro-impago').value) || 0;
+                const salarioBruto = parseFloat(document.getElementById('tramo-irpf-general').value) || 0;
+
+
+                const itp = precioCompra * itpData[comunidad];
+                const gastosCompraTotal = itp + gastosNotaria + gastosRegistro + gastosGestoria + (conHipoteca ? gastosTasacion : 0);
+                const inversionTotal = precioCompra + gastosCompraTotal + costeReforma;
+                
+                let pagoAnualHipoteca = 0;
+                let aportacionPropia = inversionTotal;
+                
+                if (conHipoteca && tipoInteres > 0 && plazoAnios > 0) {
+                    const capitalPrestamo = precioCompra * porcentajeFinanciado;
+                    aportacionPropia = inversionTotal - capitalPrestamo;
+                    const tipoInteresMensual = tipoInteres / 12;
+                    const numeroCuotas = plazoAnios * 12;
+                    const cuotaMensualHipoteca = capitalPrestamo * (tipoInteresMensual * Math.pow(1 + tipoInteresMensual, numeroCuotas)) / (Math.pow(1 + tipoInteresMensual, numeroCuotas) - 1);
+                    pagoAnualHipoteca = cuotaMensualHipoteca * 12;
+                }
+
+                const ingresosAnuales = alquilerMensual * 12;
+                const gastosFijosAnuales = gastosComunidad + gastosIbi + gastosSeguroHogar + gastosMantenimiento + gastosSeguroImpago;
+                const beneficioBrutoAntesHipoteca = ingresosAnuales - gastosFijosAnuales;
+                
+                let irpf = 0;
+                let tipoEfectivoIRPF = 0;
+                let baseImponibleIRPF = 0;
+                if(beneficioBrutoAntesHipoteca > 0) {
+                    baseImponibleIRPF = beneficioBrutoAntesHipoteca * 0.4;
+                    const irpfConAlquiler = calculateIRPF(salarioBruto + baseImponibleIRPF);
+                    const irpfSinAlquiler = calculateIRPF(salarioBruto);
+                    irpf = irpfConAlquiler - irpfSinAlquiler;
+                    if(baseImponibleIRPF > 0) tipoEfectivoIRPF = (irpf / baseImponibleIRPF) * 100;
+                }
+                
+                const gastosAnualesTotales = gastosFijosAnuales + pagoAnualHipoteca;
+                const beneficioNetoAnual = ingresosAnuales - gastosAnualesTotales - irpf;
+                const cashflowMensual = beneficioNetoAnual / 12;
+                const rentabilidadNeta = (inversionTotal > 0) ? (beneficioNetoAnual / inversionTotal) * 100 : 0;
+                const roi = (aportacionPropia > 0) ? (beneficioNetoAnual / aportacionPropia) * 100 : 0;
+
+                document.getElementById('rentabilidad-neta-kpi').textContent = `${rentabilidadNeta.toFixed(2)}%`;
+                document.getElementById('roi-kpi').textContent = `${roi.toFixed(2)}%`;
+                document.getElementById('cashflow-kpi').textContent = formatCurrency(cashflowMensual);
+                document.getElementById('inversion-kpi').textContent = formatCurrency(aportacionPropia);
+
+                document.getElementById('out-ingresos').textContent = formatCurrency(ingresosAnuales);
+                document.getElementById('out-gastos-anuales').textContent = `- ${formatCurrency(gastosAnualesTotales)}`;
+                document.getElementById('out-beneficio-bruto').textContent = formatCurrency(ingresosAnuales - gastosAnualesTotales);
+                document.getElementById('out-base-irpf').textContent = formatCurrency(baseImponibleIRPF);
+                document.getElementById('out-tipo-irpf').textContent = `${tipoEfectivoIRPF.toFixed(2)}%`;
+                document.getElementById('out-irpf').textContent = `- ${formatCurrency(irpf)}`;
+                document.getElementById('out-beneficio-neto').textContent = formatCurrency(beneficioNetoAnual);
+
+                updateInversionChart(aportacionPropia - gastosCompraTotal - costeReforma, itp, gastosNotaria + gastosRegistro + gastosGestoria + (conHipoteca ? gastosTasacion : 0), costeReforma);
+                updateCashflowChart(ingresosAnuales, gastosAnualesTotales);
+                updateHipotecaChart(conHipoteca ? precioCompra * porcentajeFinanciado : 0, tipoInteres, plazoAnios);
+            }
+
+            function updateInversionChart(capital, itp, otrosGastos, reforma) {
+                const total = capital + itp + otrosGastos + reforma;
+                const data = {
+                    labels: ['Aportación Capital', 'ITP', 'Otros Gastos Compra', 'Reforma'],
+                    datasets: [{
+                        data: [capital, itp, otrosGastos, reforma],
+                        backgroundColor: ['#2C3E50', '#587C9A', '#8BA7C1', '#b0c4de'],
+                        borderColor: 'rgba(255, 255, 255, 0.2)',
+                    }]
+                };
+                if (!inversionChart) {
+                    inversionChart = new Chart(document.getElementById('inversionChart'), {
+                        type: 'doughnut', data, options: {
+                             responsive: true, maintainAspectRatio: false,
+                             plugins: { 
+                                legend: { position: 'bottom', labels: { color: 'white', boxWidth: 15 } }, 
+                                title: { display: true, text: 'Desglose Aportación Inicial', color: 'white', font: { size: 16 } },
+                                datalabels: {
+                                    color: 'white', font: { weight: 'bold' },
+                                    formatter: (value) => value > 0 ? formatCurrency(value) : ''
+                                }
+                             }
+                        }
+                    });
+                } else {
+                    inversionChart.data = data;
+                    inversionChart.update();
+                }
+            }
+            
+            function updateCashflowChart(ingresos, gastos) {
+                 const data = {
+                    labels: [''],
+                    datasets: [
+                        { label: 'Ingresos Totales', data: [ingresos], backgroundColor: '#2ecc71' },
+                        { label: 'Gastos Totales', data: [gastos], backgroundColor: '#e74c3c' }
+                    ]
+                };
+                 if (!cashflowChart) {
+                    cashflowChart = new Chart(document.getElementById('cashflowChart'), {
+                        type: 'bar', data, options: {
+                             responsive: true, maintainAspectRatio: false,
+                             scales: { x: { ticks: { color: 'white' } }, y: { ticks: { color: 'white', beginAtZero: true } } },
+                             plugins: { 
+                                legend: { position: 'bottom', labels: { color: 'white', boxWidth: 15 } }, 
+                                title: { display: true, text: 'Flujo de Caja Anual', color: 'white', font: { size: 16 } },
+                                datalabels: {
+                                    color: 'white', font: { weight: 'bold', size: 14 },
+                                    anchor: 'end',
+                                    align: 'end',
+                                    formatter: (value) => value !== 0 ? formatCurrency(value) : ''
+                                }
+                             }
+                        }
+                    });
+                } else {
+                    cashflowChart.data = data;
+                    cashflowChart.update();
+                }
+            }
+
+            function updateHipotecaChart(capital, interes, anios) {
+                const dataPoints = [];
+                let capitalPendiente = capital;
+                const interesMensual = interes / 12;
+                const numCuotas = anios * 12;
+                if(capital > 0 && interes > 0 && anios > 0) {
+                    const cuota = capital * (interesMensual * Math.pow(1 + interesMensual, numCuotas)) / (Math.pow(1 + interesMensual, numCuotas) - 1);
+                    for (let i = 0; i <= anios; i++) {
+                         if(i > 0) {
+                             for(let j = 1; j <= 12; j++){
+                                const interesPagado = capitalPendiente * interesMensual;
+                                const capitalAmortizado = cuota - interesPagado;
+                                capitalPendiente -= capitalAmortizado;
+                            }
+                         }
+                         dataPoints.push(capitalPendiente > 0 ? capitalPendiente : 0);
+                    }
+                }
+                const data = {
+                    labels: Array.from({length: anios + 1}, (_, i) => `${i}`),
+                    datasets: [{
+                        label: 'Capital Pendiente',
+                        data: dataPoints,
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                };
+                if (!hipotecaChart) {
+                    hipotecaChart = new Chart(document.getElementById('hipotecaChart'), {
+                        type: 'line', data, options: {
+                             responsive: true, maintainAspectRatio: false,
+                             scales: { x: { title: { display: true, text: 'Años', color: 'white' }, ticks: { color: 'white' } }, y: { title: { display: true, text: 'Capital (€)', color: 'white' }, ticks: { color: 'white' } } },
+                             plugins: { 
+                                legend: { display: false }, 
+                                title: { display: true, text: 'Proyección Amortización Hipoteca', color: 'white', font: { size: 16 } },
+                                datalabels: { display: false }
+                            }
+                        }
+                    });
+                } else {
+                    hipotecaChart.data = data;
+                    hipotecaChart.options.scales.x.labels = data.labels;
+                    hipotecaChart.update();
+                }
+            }
+            
+            updateCalculations();
+        });
+
+    </script>
+</body>
+</html>
+

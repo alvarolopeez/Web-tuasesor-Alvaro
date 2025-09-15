@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Inmueble | Tu Asesor Álvaro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Lato', sans-serif; background-color: #F8F9FA; color: #2C3E50; position: relative; }
+        body::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;
+            background-image: url('https://i.ibb.co/mr2MtcMF/tania-mousinho-d-Mi3pqiqhsw-unsplash-1.png');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            filter: grayscale(100%); opacity: 0.15;
+        }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
+        .glass-effect { background-color: rgba(44, 62, 80, 0.85); backdrop-filter: blur(14px); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1); }
+        .nav-link { padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s ease; }
+        .nav-link:hover { transform: translateY(-2px); background-color: rgba(255, 255, 255, 0.2); }
+        .thumbnail { cursor: pointer; border: 2px solid transparent; transition: border-color 0.3s ease; }
+        .thumbnail.active { border-color: #3b82f6; }
+
+        /* --- NUEVOS ESTILOS PARA LA GALERÍA --- */
+        .gallery-nav-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.4); color: white;
+            border-radius: 50%; width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background-color 0.3s ease;
+            z-index: 10;
+        }
+        .gallery-nav-btn:hover { background-color: rgba(0, 0, 0, 0.7); }
+        .gallery-nav-btn.prev { left: 1rem; }
+        .gallery-nav-btn.next { right: 1rem; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <header class="fixed top-0 left-0 right-0 z-50 p-4">
+        <nav class="glass-effect container mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+             <div class="font-bold text-xl sm:text-2xl text-white"><a href="index.html">Tu asesor | Álvaro</a></div>
+            <div class="hidden md:flex items-center space-x-4 text-white font-semibold text-lg">
+                <a href="comprar.html" class="nav-link">Comprar</a>
+                <a href="index.html#valuation" class="nav-link">Vender</a>
+                <a href="index.html#services" class="nav-link">Servicios</a>
+                <a href="contacto.html" class="nav-link">Contacto</a>
+                <a href="#" class="nav-link">Blog</a>
+            </div>
+            <div class="md:hidden"><button id="mobile-menu-button" class="text-white text-3xl">☰</button></div>
+        </nav>
+    </header>
+
+    <div id="mobile-menu" class="hidden fixed inset-0 z-[60]">
+        <div class="glass-effect w-full h-full flex flex-col items-center justify-center">
+            <button id="close-menu-button" class="absolute top-6 right-6 text-white text-4xl">×</button>
+            <a href="comprar.html" class="nav-link text-3xl text-white my-4">Comprar</a>
+            <a href="index.html#valuation" class="nav-link text-3xl text-white my-4">Vender</a>
+            <a href="index.html#services" class="nav-link text-3xl text-white my-4">Servicios</a>
+            <a href="contacto.html" class="nav-link text-3xl text-white my-4">Contacto</a>
+            <a href="#" class="nav-link text-3xl text-white my-4">Blog</a>
+        </div>
+    </div>
+    
+    <main class="pt-[108px] py-12 md:py-24">
+        <div id="property-details-container" class="container mx-auto px-4">
+            <div id="loading-state" class="text-center py-24"><h2 class="text-2xl font-bold">Cargando datos del inmueble...</h2></div>
+            
+            <div id="content-state" class="hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                    <div class="lg:col-span-3">
+                        <div id="main-image-container" class="mb-4 relative">
+                            <img id="main-image" src="" alt="Foto principal del inmueble" class="w-full h-auto max-h-[500px] object-cover rounded-lg shadow-lg">
+                            <button id="prev-image-btn" class="gallery-nav-btn prev">&lt;</button>
+                            <button id="next-image-btn" class="gallery-nav-btn next">&gt;</button>
+                        </div>
+                        <div id="thumbnail-gallery" class="grid grid-cols-5 gap-2"></div>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <h1 id="property-title" class="text-3xl md:text-4xl font-bold text-[#2C3E50]"></h1>
+                        <p id="property-price" class="text-3xl font-semibold text-blue-600 my-4"></p>
+                        <div id="property-specs" class="flex items-center space-x-6 border-y py-4 my-4 text-gray-600"></div>
+                        <h2 class="text-2xl font-bold mt-6 mb-2">Descripción</h2>
+                        <div id="property-description" class="prose max-w-none text-gray-700"></div>
+                    </div>
+                </div>
+                <div class="mt-12">
+                     <h2 class="text-2xl font-bold mb-4">Ubicación</h2>
+                     <div class="aspect-w-16 aspect-h-9 rounded-lg overflow-hidden shadow-lg">
+                        <iframe id="property-map" class="w-full h-full" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                     </div>
+                </div>
+            </div>
+
+            <div id="error-state" class="hidden text-center py-24">
+                <h2 class="text-2xl font-bold text-red-600">Inmueble no encontrado</h2>
+                <a href="comprar.html" class="mt-6 inline-block px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700">Volver al catálogo</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-[#2C3E50] text-white mt-16 py-12"></footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-app.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-firestore.js";
+        
+        const firebaseConfig = {
+  apiKey: "AIzaSyA78OwJGC3Wt3l8UOBvH4tqEom8W4o3qII",
+  authDomain: "web-alvaro-inmo.firebaseapp.com",
+  projectId: "web-alvaro-inmo",
+  storageBucket: "web-alvaro-inmo.firebasestorage.app",
+  messagingSenderId: "380224636452",
+  appId: "1:380224636452:web:def2556143a2a0423ffab1",
+  measurementId: "G-8M3LPYJXP7"
+};
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- Lógica del Menú Móvil ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const closeMenuButton = document.getElementById('close-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if(mobileMenuButton) mobileMenuButton.addEventListener('click', () => mobileMenu.classList.remove('hidden'));
+        if(closeMenuButton) closeMenuButton.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+
+        // --- Lógica para Cargar los Datos del Inmueble ---
+        const loadingDiv = document.getElementById('loading-state');
+        const contentDiv = document.getElementById('content-state');
+        const errorDiv = document.getElementById('error-state');
+
+        let currentImageIndex = 0;
+        let imageUrls = [];
+
+        function updateGallery() {
+            const mainImage = document.getElementById('main-image');
+            const gallery = document.getElementById('thumbnail-gallery');
+            if (imageUrls.length > 0) {
+                mainImage.src = imageUrls[currentImageIndex];
+                gallery.querySelector('.active')?.classList.remove('active');
+                gallery.children[currentImageIndex]?.classList.add('active');
+            }
+        }
+
+        async function loadProperty() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const propertyId = urlParams.get('id');
+            if (!propertyId) { loadingDiv.style.display = 'none'; errorDiv.style.display = 'block'; return; }
+
+            try {
+                const docRef = doc(db, "properties", propertyId);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const property = docSnap.data();
+                    imageUrls = property.images || [];
+
+                    document.title = `${property.title} | Tu Asesor Álvaro`;
+                    document.getElementById('property-title').textContent = property.title;
+                    document.getElementById('property-price').textContent = property.price.toLocaleString('es-ES') + (property.operation === 'alquilar' ? ' €/mes' : ' €');
+                    document.getElementById('property-specs').innerHTML = `${property.beds > 0 ? `<span>🛏️ ${property.beds} hab.</span>` : ''} ${property.baths > 0 ? `<span>🛁 ${property.baths} baños</span>` : ''} <span>📏 ${property.sqm} m²</span>`;
+                    document.getElementById('property-description').innerHTML = property.description;
+                    document.getElementById('property-map').src = `https://maps.google.com/maps?q=${encodeURIComponent(property.title + ", Sevilla")}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+
+                    const gallery = document.getElementById('thumbnail-gallery');
+                    gallery.innerHTML = '';
+                    imageUrls.forEach((imgUrl, index) => {
+                        const thumb = document.createElement('img');
+                        thumb.src = imgUrl;
+                        thumb.className = 'thumbnail w-full h-20 object-cover rounded-md';
+                        thumb.onclick = () => { currentImageIndex = index; updateGallery(); };
+                        gallery.appendChild(thumb);
+                    });
+
+                    updateGallery();
+                    loadingDiv.style.display = 'none';
+                    contentDiv.style.display = 'block';
+                } else {
+                    loadingDiv.style.display = 'none'; errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error("Error al cargar el inmueble:", error);
+                loadingDiv.style.display = 'none'; errorDiv.style.display = 'block';
+            }
+        }
+        
+        // --- Lógica de Navegación de la Galería ---
+        document.getElementById('next-image-btn').addEventListener('click', () => {
+            currentImageIndex = (currentImageIndex + 1) % imageUrls.length;
+            updateGallery();
+        });
+
+        document.getElementById('prev-image-btn').addEventListener('click', () => {
+            currentImageIndex = (currentImageIndex - 1 + imageUrls.length) % imageUrls.length;
+            updateGallery();
+        });
+
+        // --- Lógica de Deslizar (Swipe) para Móviles ---
+        const mainImageContainer = document.getElementById('main-image-container');
+        let touchstartX = 0;
+        let touchendX = 0;
+
+        mainImageContainer.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; });
+        mainImageContainer.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            if (touchendX < touchstartX) document.getElementById('next-image-btn').click(); // Swipe Izquierda
+            if (touchendX > touchstartX) document.getElementById('prev-image-btn').click(); // Swipe Derecha
+        });
+
+        loadProperty();
+    </script>
+</body>
+</html>

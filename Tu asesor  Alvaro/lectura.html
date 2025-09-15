@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog | Tu Asesor Álvaro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Lato', sans-serif; background-color: #F8F9FA; color: #2C3E50; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
+        .prose a { color: #2563eb; } .prose strong { color: #1e293b; }
+        .glass-effect { background-color: rgba(44, 62, 80, 0.85); backdrop-filter: blur(12px); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1); }
+        .nav-link { padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s ease; }
+        .nav-link:hover { transform: translateY(-2px); background-color: rgba(255, 255, 255, 0.2); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="sticky top-0 left-0 right-0 z-50 p-4">
+        <nav class="glass-effect container mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+            <div class="font-bold text-xl sm:text-2xl text-white"><a href="index.html">Tu asesor | Álvaro</a></div>
+            <div class="hidden md:flex items-center space-x-4 text-white font-semibold text-lg">
+                <a href="comprar.html" class="nav-link">Comprar</a>
+                <a href="index.html#valuation" class="nav-link">Vender</a>
+                <a href="index.html#services" class="nav-link">Servicios</a>
+                <a href="contacto.html" class="nav-link">Contacto</a>
+                <a href="blog.html" class="nav-link">Blog</a>
+            </div>
+            <div class="md:hidden"><button id="mobile-menu-button" class="text-white text-3xl">☰</button></div>
+        </nav>
+    </header>
+
+    <main class="flex-grow pt-32">
+        <div class="container max-w-4xl mx-auto px-4">
+            <article id="post-article" class="bg-white p-6 sm:p-8 rounded-lg shadow-lg">
+                <div id="loading-state" class="text-center py-12"><p class="text-lg">Cargando entrada...</p></div>
+                <div id="content-state" class="hidden">
+                    <img id="post-image" src="" alt="" class="w-full h-auto max-h-96 object-cover rounded-md mb-8">
+                    <h1 id="post-title" class="text-3xl md:text-4xl font-extrabold mb-4 text-gray-900"></h1>
+                    <div id="post-meta" class="text-sm text-gray-500 mb-8 border-b pb-4"></div>
+                    <div id="post-content" class="prose prose-lg max-w-none"></div>
+                </div>
+            </article>
+        </div>
+    </main>
+    
+    <footer class="bg-[#2C3E50] text-white mt-16 py-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2025 Tu asesor | Álvaro. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-app.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-firestore.js";
+        
+const firebaseConfig = {
+  apiKey: "AIzaSyA78OwJGC3Wt3l8UOBvH4tqEom8W4o3qII",
+  authDomain: "web-alvaro-inmo.firebaseapp.com",
+  projectId: "web-alvaro-inmo",
+  storageBucket: "web-alvaro-inmo.firebasestorage.app", // <-- ESTA ES LA LÍNEA CORRECTA
+  messagingSenderId: "380224636452",
+  appId: "1:380224636452:web:def2556143a2a0423ffab1"
+};
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        async function loadPost() {
+            const loadingDiv = document.getElementById('loading-state');
+            const contentDiv = document.getElementById('content-state');
+            const articleContainer = document.getElementById('post-article');
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            if (!id) { 
+                loadingDiv.style.display = 'none';
+                articleContainer.innerHTML = '<p class="text-red-600 text-center font-bold">ID de la entrada no especificado.</p>'; 
+                return; 
+            }
+            
+            try {
+                const docSnap = await getDoc(doc(db, 'posts', id));
+                if (!docSnap.exists()) {
+                    loadingDiv.style.display = 'none';
+                    articleContainer.innerHTML = '<p class="text-red-600 text-center font-bold">Entrada no encontrada.</p>';
+                    return;
+                }
+
+                const p = { id: docSnap.id, ...docSnap.data() };
+                document.title = `${p.title} | Tu Asesor Álvaro`;
+                document.getElementById('post-title').textContent = p.title;
+                const date = p.createdAt?.toDate().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+                document.getElementById('post-meta').textContent = `Publicado el ${date}`;
+                document.getElementById('post-content').innerHTML = p.contentHtml;
+                
+                const postImage = document.getElementById('post-image');
+                if (p.featuredImage) {
+                    postImage.src = p.featuredImage;
+                    postImage.alt = p.title;
+                } else {
+                    postImage.style.display = 'none'; // Ocultar si no hay imagen
+                }
+
+                loadingDiv.classList.add('hidden');
+                contentDiv.classList.remove('hidden');
+            } catch (error) {
+                console.error("Error al cargar el post:", error);
+                loadingDiv.style.display = 'none';
+                articleContainer.innerHTML = '<p class="text-red-600 text-center font-bold">Ocurrió un error al cargar la entrada.</p>';
+            }
+        }
+        
+        loadPost();
+    </script>
+</body>
+</html>

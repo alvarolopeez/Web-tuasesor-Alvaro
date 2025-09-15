@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadoras Fiscales | Tu Asesor Álvaro</title>
+
+    <!-- 1. Cargar nuestras fuentes desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Bloque de Autenticación -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.7/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.6.7/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA78OwJGC3Wt3l8UOBvH4tqEom8W4o3qII",
+  authDomain: "web-alvaro-inmo.firebaseapp.com",
+  projectId: "web-alvaro-inmo",
+  storageBucket: "web-alvaro-inmo.firebasestorage.app", // <-- ESTA ES LA LÍNEA CORRECTA
+  messagingSenderId: "380224636452",
+  appId: "1:380224636452:web:def2556143a2a0423ffab1"
+};
+
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                // Si no hay un usuario con sesión iniciada, redirige a la página de acceso.
+                // Le pasamos la página actual como parámetro para saber a dónde volver.
+                const currentPage = window.location.pathname.split('/').pop();
+                window.location.href = `acceso.html?redirect=${currentPage}`;
+            }
+            // Si hay un usuario, no se hace nada y la página se carga con normalidad.
+        });
+    </script>
+
+    <!-- 2. Cargar Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 3. Nuestro CSS personalizado (compartido con index.html) -->
+    <style>
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #F8F9FA; /* Color de fondo de reserva */
+            color: #2C3E50;
+            position: relative; /* Necesario para el fondo con pseudo-elemento */
+        }
+        /* ¡NUEVO! Pseudo-elemento para el fondo de página */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background-image: url('https://i.ibb.co/mr2MtcMF/tania-mousinho-d-Mi3pqiqhsw-unsplash-1.png');
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(100%); /* Imagen en blanco y negro */
+            opacity: 0.15; /* Nivel de transparencia (0.15 = 15%) */
+        }
+
+        h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; }
+        .header-floating { margin: 1rem; }
+        @media (min-width: 768px) { .header-floating { margin: 1rem 1.5rem; } }
+
+        .glass-effect {
+            background-color:rgba(44, 62, 80, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-link {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover {
+            transform: translateY(-2px);
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .btn-primary {
+            background-color: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        .btn-submit {
+            background-color: #2C3E50;
+            color: white;
+            width: 100%;
+        }
+        .btn-submit:hover {
+            background-color: #3e576c;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(44, 62, 80, 0.3);
+        }
+
+        .form-input {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(44, 62, 80, 0.2);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: #2C3E50;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #587C9A;
+            box-shadow: 0 0 0 3px rgba(88, 124, 154, 0.3);
+        }
+
+        /* ¡NUEVO! Estilos para el texto sobre el nuevo fondo claro */
+        main h1, main h2 {
+            color: #2C3E50;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+        }
+        main p {
+            color: #3e576c;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- ==== INICIO DEL ENCABEZADO (Reutilizado) ==== -->
+    <header class="sticky top-0 left-0 right-0 z-50">
+        <div class="header-floating">
+            <nav class="glass-effect px-4 sm:px-6 py-4 flex justify-between items-center">
+                <div class="font-bold text-xl sm:text-2xl text-white"><a href="index.html">Tu asesor | Álvaro</a></div>
+                <div class="hidden md:flex items-center space-x-4 text-white font-semibold text-lg">
+                    <a href="index.html" class="nav-link">Comprar</a>
+                    <a href="index.html#valuation" class="nav-link">Vender</a>
+                    <div class="relative group">
+                        <button class="nav-link flex items-center">Servicios
+                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div class="absolute top-full left-1/2 -translate-x-1/2 pt-2 w-64 hidden group-hover:block transition-all duration-300">
+                            <div class="glass-effect rounded-lg shadow-xl p-2">
+                                <a href="index.html#services" class="block w-full text-left px-4 py-2 rounded-md hover:bg-white/20">Nuestros Servicios</a>
+                                <a href="plusvalia.html" class="block w-full text-left px-4 py-2 rounded-md hover:bg-white/20">Calculadora de Plusvalía</a>
+                                <a href="rentabilidad.html" class="block w-full text-left px-4 py-2 rounded-md hover:bg-white/20">Calculadora de Rentabilidad</a>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="blog.html" class="nav-link">Blog</a>
+                </div>
+                <div class="hidden md:block"><a href="contacto.html" class="btn btn-primary">Contáctanos</a></div>
+                <div class="md:hidden"><button id="mobile-menu-button" class="text-white text-3xl">☰</button></div>
+            </nav>
+        </div>
+    </header>
+    <!-- ==== FIN DEL ENCABEZADO ==== -->
+
+    <!-- ==== INICIO MENÚ MÓVIL (Reutilizado) ==== -->
+<div id="mobile-menu" class="hidden fixed inset-0 z-[60]">
+        <div class="glass-effect w-full h-full flex flex-col items-center justify-center">
+            <button id="close-menu-button" class="absolute top-6 right-6 text-white text-4xl">×</button>
+            <a href="comprar.html" class="nav-link text-3xl text-white my-4">Comprar</a>
+            <a href="index.html#valuation" class="nav-link text-3xl text-white my-4">Vender</a>
+            <a href="index.html#services" class="nav-link text-3xl text-white my-4">Servicios</a>
+            <a href="#valuation" class="nav-link text-3xl text-white my-4">Vender</a>
+            <div class="text-center">
+                <a href="#services" class="nav-link text-3xl text-white my-4 block">Servicios</a>
+                <a href="plusvalia.html" class="text-xl text-white my-2 block hover:underline">Calculadora de Plusvalía</a>
+                <a href="rentabilidad.html" class="text-xl text-white my-2 block hover:underline">Calculadora de Rentabilidad</a>
+            </div>
+            <a href="contacto.html" class="nav-link text-3xl text-white my-4">Contacto</a>
+            <a href="#" class="nav-link text-3xl text-white my-4">Blog</a>
+        </div>
+    </div>
+    <!-- ==== FIN MENÚ MÓVIL ==== -->
+    
+    <main>
+        <!-- ==== SECCIÓN CALCULADORA DE PLUSVALÍA FISCAL ==== -->
+        <section class="py-24 sm:py-32">
+            <div class="container mx-auto px-4">
+                <div class="max-w-3xl mx-auto text-center">
+                    <h1 class="text-3xl sm:text-5xl font-bold">Calculadora de Plusvalía Fiscal</h1>
+                    <p class="mt-4 text-lg sm:text-xl max-w-2xl mx-auto">Calcula la ganancia patrimonial y el impuesto estimado a pagar en tu declaración de la renta (IRPF) por la venta de tu inmueble.</p>
+                
+                    <div class="mt-12">
+                        <div class="glass-effect p-8 md:p-12 text-left">
+                            <form id="ganancia-form">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label for="valor-transmision" class="font-semibold text-white mb-2 block">Valor de Venta (€)</label>
+                                        <input type="number" step="0.01" id="valor-transmision" class="form-input" placeholder="Ej: 200000" required>
+                                    </div>
+                                    <div>
+                                        <label for="gastos-transmision" class="font-semibold text-white mb-2 block">Gastos y Tributos de la Venta (€)</label>
+                                        <input type="number" step="0.01" id="gastos-transmision" class="form-input" placeholder="Plusvalía municipal, inmobiliaria..." value="0">
+                                    </div>
+                                    <div>
+                                        <label for="valor-adquisicion" class="font-semibold text-white mb-2 block">Valor de Compra (€)</label>
+                                        <input type="number" step="0.01" id="valor-adquisicion" class="form-input" placeholder="Ej: 120000" required>
+                                    </div>
+                                    <div>
+                                        <label for="gastos-adquisicion" class="font-semibold text-white mb-2 block">Gastos y Tributos de la Compra (€)</label>
+                                        <input type="number" step="0.01" id="gastos-adquisicion" class="form-input" placeholder="Notaría, registro, impuestos..." value="0">
+                                    </div>
+                                    <div>
+                                        <label for="fecha-adquisicion-fiscal" class="font-semibold text-white mb-2 block">Fecha de Compra</label>
+                                        <input type="date" id="fecha-adquisicion-fiscal" class="form-input" required>
+                                    </div>
+                                    <div>
+                                        <label for="fecha-transmision-fiscal" class="font-semibold text-white mb-2 block">Fecha de Venta</label>
+                                        <input type="date" id="fecha-transmision-fiscal" class="form-input" required>
+                                    </div>
+                                </div>
+                                <div class="mt-8">
+                                    <button type="submit" class="btn btn-submit">Calcular Ganancia</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div id="resultado-ganancia-container" class="hidden mt-8 glass-effect p-8 md:p-12 text-center text-white">
+                            <h3 class="text-2xl font-bold">Resultado de la Estimación</h3>
+                            <div class="mt-6 text-left max-w-lg mx-auto space-y-4">
+                                <div class="flex justify-between items-center pb-2">
+                                    <span class="font-semibold">Ganancia Patrimonial Bruta:</span>
+                                    <span id="ganancia-patrimonial" class="text-xl font-bold"></span>
+                                </div>
+                                <div id="fila-reduccion" class="hidden flex justify-between items-center pb-2 text-sm">
+                                    <span class="font-semibold">Reducción por Coef. Abatimiento:</span>
+                                    <span id="reduccion-abatimiento" class="font-bold text-green-300"></span>
+                                </div>
+                                <div id="fila-base-imponible" class="hidden flex justify-between items-center border-b border-white/20 pb-2">
+                                    <span class="font-semibold">Base Imponible IRPF:</span>
+                                    <span id="base-imponible-irpf" class="text-xl font-bold"></span>
+                                </div>
+                                <div class="flex justify-between items-center border-b border-white/20 pb-2">
+                                    <span class="font-semibold">Impuesto IRPF (Aprox.):</span>
+                                    <span id="impuesto-final" class="font-bold text-red-300"></span>
+                                </div>
+                                <div class="flex justify-between items-center text-2xl pt-2">
+                                    <span class="font-semibold">Ganancia Neta (Después de IRPF):</span>
+                                    <span id="ganancia-neta" class="font-bold text-green-300"></span>
+                                </div>
+                            </div>
+                            <div id="bonus-message" class="hidden mt-6 p-4 bg-yellow-200/80 text-yellow-900 rounded-lg text-sm text-left">
+                                <!-- El contenido se insertará con JavaScript -->
+                            </div>
+                             <p class="mt-8 text-sm text-white/70 italic">
+                                * Este cálculo es una estimación. Los tipos impositivos pueden variar y existen otras exenciones no contempladas aquí. Consulta siempre con un asesor fiscal.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==== SECCIÓN CALCULADORA DE PLUSVALÍA MUNICIPAL ==== -->
+        <section class="pb-24 sm:pb-32">
+            <div class="container mx-auto px-4">
+                <div class="max-w-3xl mx-auto text-center">
+                    <h2 class="text-3xl sm:text-5xl font-bold">Calculadora de Plusvalía Municipal</h2>
+                    <p class="mt-4 text-lg sm:text-xl max-w-2xl mx-auto">Obtén una estimación del impuesto sobre el Incremento del Valor de los Terrenos de Naturaleza Urbana (IIVTNU) para la venta de un inmueble en Sevilla.</p>
+                
+                    <div class="mt-12">
+                        <div class="glass-effect p-8 md:p-12 text-left">
+                            <form id="plusvalia-form">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="md:col-span-2">
+                                        <label for="valor-catastral" class="font-semibold text-white mb-2 block">Valor Catastral del Suelo (€)</label>
+                                        <input type="number" id="valor-catastral" class="form-input" placeholder="Ej: 50000" required>
+                                    </div>
+                                    <div>
+                                        <label for="fecha-compra" class="font-semibold text-white mb-2 block">Fecha de Adquisición</label>
+                                        <input type="date" id="fecha-compra" class="form-input" required>
+                                    </div>
+                                    <div>
+                                        <label for="fecha-venta" class="font-semibold text-white mb-2 block">Fecha de Transmisión</label>
+                                        <input type="date" id="fecha-venta" class="form-input" required>
+                                    </div>
+                                </div>
+                                <div class="mt-8">
+                                    <button type="submit" class="btn btn-submit">Calcular Estimación</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div id="resultado-municipal-container" class="hidden mt-8 glass-effect p-8 md:p-12 text-center text-white">
+                            <h3 class="text-2xl font-bold">Resultado de la Estimación</h3>
+                            <div class="mt-6 text-left max-w-md mx-auto space-y-4">
+                                <div class="flex justify-between items-center border-b border-white/20 pb-2">
+                                    <span class="font-semibold">Base Imponible:</span>
+                                    <span id="base-imponible" class="text-xl font-bold"></span>
+                                </div>
+                                <div class="flex justify-between items-center text-2xl">
+                                    <span class="font-semibold">Cuota a Pagar (Aprox.):</span>
+                                    <span id="cuota-final" class="font-bold"></span>
+                                </div>
+                            </div>
+                            <p class="mt-8 text-sm text-white/70 italic">
+                                * Este cálculo es una estimación no vinculante basada en el método objetivo para el municipio de Sevilla (tipo impositivo del 30%). La cifra final puede variar. Consulta siempre con un asesor fiscal.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==== PIE DE PÁGINA (Reutilizado) ==== -->
+    <footer class="bg-[#2C3E50] text-white">
+        <div class="container mx-auto px-4 py-16">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
+                 <div>
+                    <h3 class="font-bold text-2xl">Tu asesor | Álvaro</h3>
+                    <p class="mt-4 text-gray-400">Acompañándote en el proceso de compra o venta de tu hogar en Sevilla.</p>
+                    <div class="flex justify-center md:justify-start space-x-4 mt-6">
+                        <a href="#" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.04c-5.5 0-10 4.49-10 10s4.5 10 10 10 10-4.49 10-10-4.5-10-10-10zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z M 15 8 H 11 v 2 h 2 c 1.1 0 2 .9 2 2 v 2 c 0 1.1 -0.9 2 -2 2 H 9 v -2 h 4 v -2 H 9 V 8 h 6 z" /></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22.46,6C21.69,6.35 20.86,6.58 20,6.69C20.88,6.16 21.56,5.32 21.88,4.31C21.05,4.81 20.13,5.16 19.16,5.36C18.37,4.5 17.26,4 16,4C13.65,4 11.73,5.92 11.73,8.29C11.73,8.63 11.77,8.96 11.84,9.27C8.28,9.09 5.11,7.38 3,4.79C2.63,5.42 2.42,6.16 2.42,6.94C2.42,8.43 3.17,9.75 4.33,10.5C3.62,10.48 2.96,10.28 2.38,10V10.03C2.38,12.11 3.86,13.85 5.82,14.24C5.46,14.34 5.08,14.39 4.69,14.39C4.42,14.39 4.15,14.36 3.89,14.31C4.43,16 6,17.26 7.89,17.29C6.43,18.45 4.58,19.13 2.56,19.13C2.22,19.13 1.88,19.11 1.54,19.07C3.44,20.29 5.7,21 8.12,21C16,21 20.33,14.46 20.33,8.79C20.33,8.6 20.33,8.42 20.32,8.23C21.16,7.63 21.88,6.87 22.46,6Z" /></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5A2,2 0 0,1 3,19V5A2,2 0 0,1 5,3H19M18.5,18.5V13.2A3.26,3.26 0 0,0 15.24,9.94C14.39,9.94 13.4,10.46 12.92,11.24V10.13H10.13V18.5H12.92V13.57C12.92,12.8 13.54,12.17 14.31,12.17C15.08,12.17 15.71,12.8 15.71,13.57V18.5H18.5M6.88,8.56A1.68,1.68 0 0,0 8.56,6.88C8.56,6 8,5.44 7.22,5.44C6.44,5.44 5.88,6 5.88,6.88C5.88,7.76 6.44,8.56 7.22,8.56M8.56,18.5V10.13H5.88V18.5H8.56Z" /></svg></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Navegación</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="index.html" class="hover:text-white">Comprar</a></li>
+                        <li><a href="index.html#valuation" class="hover:text-white">Vender</a></li>
+                        <li><a href="index.html#services" class="hover:text-white">Servicios</a></li>
+                        <li><a href="#" class="hover:text-white">Blog</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Contacto</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="tel:+34000000000" class="hover:text-white">+34 000 000 000</a></li>
+                        <li><a href="mailto:hola@tuasesoralvaro.com" class="hover:text-white">hola@tuasesoralvaro.com</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Ubicación</h4>
+                    <div class="rounded-lg overflow-hidden h-32">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3169.957632610264!2d-5.99268688469389!3d37.38909247983086!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd126c0b1e4f4f5d%3A0x2e06a3f1a0a5d2d!2sAv.%20de%20S%C3%A1nchez%20Pizju%C3%A1n%2C%2028%2C%2041009%20Sevilla%2C%20Espa%C3%B1a!5e0!3m2!1ses!2sus!4v1693670400000!5m2!1ses!2sus" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12 pt-8 border-t border-gray-700 text-center text-gray-500 text-sm">
+                <p>&copy; 2024 Tu Asesor | Álvaro. Todos los derechos reservados.</p>
+                <p class="mt-2"><a href="#" class="hover:text-white">Política de Privacidad</a> | <a href="#" class="hover:text-white">Aviso Legal</a></p>
+            </div>
+        </div>
+    </footer>
+    <!-- ==== FIN PIE DE PÁGINA ==== -->
+
+    <!-- Nuestro JavaScript para la interactividad -->
+    <script>
+        // Lógica para Menú Móvil
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const closeMenuButton = document.getElementById('close-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', () => { mobileMenu.classList.remove('hidden'); });
+        closeMenuButton.addEventListener('click', () => { mobileMenu.classList.add('hidden'); });
+
+        // --- Lógica para la Calculadora de Plusvalía Municipal ---
+        const plusvaliaForm = document.getElementById('plusvalia-form');
+        const resultadoMunicipalContainer = document.getElementById('resultado-municipal-container');
+        
+        if(plusvaliaForm) {
+            plusvaliaForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const valorCatastral = parseFloat(document.getElementById('valor-catastral').value);
+                const fechaCompra = new Date(document.getElementById('fecha-compra').value);
+                const fechaVenta = new Date(document.getElementById('fecha-venta').value);
+
+                if (isNaN(valorCatastral) || !fechaCompra.getTime() || !fechaVenta.getTime() || fechaVenta < fechaCompra) {
+                    alert('Por favor, introduce valores válidos en la calculadora municipal.'); return;
+                }
+                const diffTime = Math.abs(fechaVenta - fechaCompra);
+                const years = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 365.25));
+                const coeficientes = {0: 0.14, 1: 0.13, 2: 0.15, 3: 0.16, 4: 0.17, 5: 0.17, 6: 0.16, 7: 0.12, 8: 0.10, 9: 0.09, 10: 0.08, 11: 0.08, 12: 0.08, 13: 0.08, 14: 0.09, 15: 0.10, 16: 0.12, 17: 0.13, 18: 0.15, 19: 0.18, 20: 0.18};
+                const aniosCompletos = years >= 20 ? 20 : years;
+                const coeficienteAplicable = coeficientes[aniosCompletos];
+                const baseImponible = valorCatastral * coeficienteAplicable;
+                const tipoImpositivoSevilla = 0.30;
+                const cuotaFinal = baseImponible * tipoImpositivoSevilla;
+
+                document.getElementById('base-imponible').textContent = baseImponible.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+                document.getElementById('cuota-final').textContent = cuotaFinal.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+                resultadoMunicipalContainer.classList.remove('hidden');
+            });
+        }
+
+        // --- Lógica para la Calculadora de Plusvalía Fiscal (Ganancia Patrimonial) ---
+        const gananciaForm = document.getElementById('ganancia-form');
+        const resultadoGananciaContainer = document.getElementById('resultado-ganancia-container');
+        const bonusMessageDiv = document.getElementById('bonus-message');
+
+        if(gananciaForm) {
+            gananciaForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const valorVenta = parseFloat(document.getElementById('valor-transmision').value);
+                const gastosVenta = parseFloat(document.getElementById('gastos-transmision').value);
+                const valorCompra = parseFloat(document.getElementById('valor-adquisicion').value);
+                const gastosCompra = parseFloat(document.getElementById('gastos-adquisicion').value);
+                const fechaCompraFiscal = new Date(document.getElementById('fecha-adquisicion-fiscal').value);
+                const fechaVentaFiscal = new Date(document.getElementById('fecha-transmision-fiscal').value);
+
+                if (isNaN(valorVenta) || isNaN(gastosVenta) || isNaN(valorCompra) || isNaN(gastosCompra) || !fechaCompraFiscal.getTime() || !fechaVentaFiscal.getTime() || fechaVentaFiscal < fechaCompraFiscal) {
+                    alert('Por favor, introduce valores y fechas válidos.'); return;
+                }
+
+                const valorNetoVenta = valorVenta - gastosVenta;
+                const valorNetoCompra = valorCompra + gastosCompra;
+                const ganancia = valorNetoVenta - valorNetoCompra;
+                
+                let impuesto = 0;
+                let gananciaTributable = ganancia;
+                let reduccionAbatimiento = 0;
+                const bonusDate = new Date('1994-12-31');
+
+                if (fechaCompraFiscal <= bonusDate && ganancia > 0) {
+                    const limitDate2006 = new Date('2006-01-20');
+                    const yearsBefore1995 = Math.floor((bonusDate - fechaCompraFiscal) / (1000 * 60 * 60 * 24 * 365.25)) + 1;
+                    const reduccionPorcentaje = yearsBefore1995 * 0.1112; // Coeficiente para inmuebles
+                    const finalReduccionPorcentaje = Math.min(reduccionPorcentaje, 1);
+                    
+                    const totalDaysOwned = (fechaVentaFiscal - fechaCompraFiscal) / (1000 * 60 * 60 * 24);
+                    const daysUntil2006 = (limitDate2006 - fechaCompraFiscal) / (1000 * 60 * 60 * 24);
+                    
+                    if (daysUntil2006 > 0) {
+                        const gananciaAntes2006 = ganancia * (daysUntil2006 / totalDaysOwned);
+                        reduccionAbatimiento = gananciaAntes2006 * finalReduccionPorcentaje;
+                        gananciaTributable = ganancia - reduccionAbatimiento;
+                    }
+
+                    document.getElementById('fila-reduccion').classList.remove('hidden');
+                    document.getElementById('fila-base-imponible').classList.remove('hidden');
+                    bonusMessageDiv.innerHTML = `<strong>Aviso sobre bonificación:</strong> Se ha aplicado una reducción por coeficientes de abatimiento. Esta reducción está limitada a un valor de transmisión acumulado de 400.000€.`;
+                    bonusMessageDiv.classList.remove('hidden');
+
+                } else {
+                    document.getElementById('fila-reduccion').classList.add('hidden');
+                    document.getElementById('fila-base-imponible').classList.add('hidden');
+                    bonusMessageDiv.classList.add('hidden');
+                }
+
+                if (gananciaTributable > 0) {
+                    if (gananciaTributable <= 6000) {
+                        impuesto = gananciaTributable * 0.19;
+                    } else if (gananciaTributable <= 50000) {
+                        impuesto = (6000 * 0.19) + ((gananciaTributable - 6000) * 0.21);
+                    } else if (gananciaTributable <= 200000) {
+                        impuesto = (6000 * 0.19) + (44000 * 0.21) + ((gananciaTributable - 50000) * 0.23);
+                    } else if (gananciaTributable <= 300000) {
+                        impuesto = (6000 * 0.19) + (44000 * 0.21) + (150000 * 0.23) + ((gananciaTributable - 200000) * 0.27);
+                    } else {
+                        impuesto = (6000 * 0.19) + (44000 * 0.21) + (150000 * 0.23) + (100000 * 0.27) + ((gananciaTributable - 300000) * 0.28);
+                    }
+                }
+                
+                const gananciaNeta = ganancia - impuesto;
+
+                document.getElementById('ganancia-patrimonial').textContent = ganancia.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+                document.getElementById('reduccion-abatimiento').textContent = `- ${reduccionAbatimiento.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}`;
+                document.getElementById('base-imponible-irpf').textContent = gananciaTributable.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+                document.getElementById('impuesto-final').textContent = `- ${impuesto.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}`;
+                document.getElementById('ganancia-neta').textContent = gananciaNeta.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+                
+                resultadoGananciaContainer.classList.remove('hidden');
+            });
+        }
+    </script>
+</body>
+</html>
+
