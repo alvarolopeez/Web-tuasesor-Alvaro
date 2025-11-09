@@ -8,6 +8,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://elcuartoinmobiliaria.com/wp-content/uploads/2025/06/cropped-Favicon-Elcuarto-1-32x32.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://elcuartoinmobiliaria.com/wp-content/uploads/2025/06/cropped-Favicon-Elcuarto-1-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://elcuartoinmobiliaria.com/wp-content/uploads/2025/06/cropped-Favicon-Elcuarto-1-32x32.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="theme-color" content="#ffffff">
+
+
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -208,6 +216,19 @@
 .testimonials-swiper-next { right: -22px; }
 .testimonialsSwiper .swiper-pagination-bullet-active { background-color: #587C9A; }
 .testimonialsSwiper .swiper-pagination-bullet { background-color: #BDC3C7; }
+
+/* --- ESTILOS PARA EL BANNER DE COOKIES --- */
+.cookie-banner {
+    /* Estado inicial: oculto abajo */
+    transform: translateY(100%);
+    opacity: 0;
+    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+}
+.cookie-banner.visible {
+    /* Estado final: visible en su posición */
+    transform: translateY(0);
+    opacity: 1;
+}
 
     </style>
 </head>
@@ -429,23 +450,38 @@
                 <div>
                     <h4 class="font-bold text-lg mb-4">Contacto</h4>
                     <ul class="space-y-2 text-gray-400">
-                        <li><a href="tel:+34000000000" class="hover:text-white">+34 000 000 000</a></li>
-                        <li><a href="mailto:hola@tuasesoralvaro.com" class="hover:text-white">hola@tuasesoralvaro.com</a></li>
+                        <li><a href="tel:+34000000000" class="hover:text-white">+34 697 223 944</a></li>
+                        <li><a href="mailto:hola@tuasesoralvaro.com" class="hover:text-white">tuasesoralvaro@gmail.com</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4 class="font-bold text-lg mb-4">Ubicación</h4>
                     <div class="rounded-lg overflow-hidden h-32">
-                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3170.189505704153!2d-5.98616068469333!3d37.38573677983177!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd126c0b1f3a0a0b%3A0x8f35a09c20a1c3d1!2sAv.%20de%20la%20Constituci%C3%B3n%2C%20Sevilla!5e0!3m2!1ses!2ses!4v1663186210134!5m2!1ses!2ses" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d50706.047806382536!2d-6.0251597066567015!3d37.4104496370072!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd126b01cf14d359%3A0xfdf6d427569c9146!2selcuarto%20inmobiliaria%20-%20las%20golondrinas!5e0!3m2!1ses!2ses!4v1758263144697!5m2!1ses!2ses" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                     </div>
                 </div>
             </div>
             <div class="mt-12 pt-8 border-t border-gray-700 text-center text-gray-500 text-sm">
                 <p>© 2025 Tu Asesor | Álvaro. Todos los derechos reservados.</p>
-                <p class="mt-2"><a href="#" class="hover:text-white">Política de Privacidad</a> | <a href="#" class="hover:text-white">Aviso Legal</a></p>
+                <p class="mt-2">
+    <a href="privacidad.html" class="hover:text-white">Política de Privacidad</a> | 
+    <a href="aviso-legal.html" class="hover:text-white">Aviso Legal</a> | 
+    <a href="cookies.html" class="hover:text-white">Política de Cookies</a>
+</p>
             </div>
         </div>
     </footer>
+    <div id="cookie-banner" class="cookie-banner fixed bottom-0 left-0 right-0 w-full p-4 z-[100] transition-transform duration-500 ease-in-out transform translate-y-full">
+    <div class="glass-effect container mx-auto max-w-4xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-white text-sm text-center sm:text-left">
+            Utilizamos cookies propias y de terceros para mejorar su experiencia en nuestro sitio web. Al continuar navegando, consideramos que acepta su uso. Puede obtener más información en nuestra 
+            <a href="cookies.html" class="font-bold underline hover:text-gray-300">Política de Cookies</a>.
+        </p>
+        <button id="accept-cookies-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors flex-shrink-0">
+            Aceptar
+        </button>
+    </div>
+</div>
     <div id="buyer-popup" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 popup-overlay">
         <div class="glass-effect text-white w-full max-w-md p-8 rounded-2xl relative">
             <button id="close-popup-btn" class="absolute top-4 right-4 text-white text-3xl">×</button>
@@ -828,6 +864,29 @@ async function loadReviews() {
         }
 
         closePopupButton.addEventListener('click', closePopup);
+
+        // --- LÓGICA PARA EL BANNER DE COOKIES ---
+document.addEventListener('DOMContentLoaded', () => {
+    const cookieBanner = document.getElementById('cookie-banner');
+    const acceptButton = document.getElementById('accept-cookies-btn');
+
+    // Comprobar si el consentimiento ya fue dado
+    if (!localStorage.getItem('cookiesAccepted')) {
+        // Si no ha aceptado, mostramos el banner
+        setTimeout(() => {
+            cookieBanner.classList.add('visible');
+        }, 1000); // Pequeña espera para no mostrarlo de golpe
+    }
+
+    // Evento al hacer clic en el botón de aceptar
+    acceptButton.addEventListener('click', () => {
+        // Guardar la preferencia en el almacenamiento local del navegador
+        localStorage.setItem('cookiesAccepted', 'true');
+        
+        // Ocultar el banner con la animación
+        cookieBanner.classList.remove('visible');
+    });
+});
         
     </script>
 </body>

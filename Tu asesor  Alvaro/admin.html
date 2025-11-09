@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>CMS Inmobiliaria - Admin</title>
+  <link rel="icon" href="https://elcuartoinmobiliaria.com/wp-content/uploads/2025/06/cropped-Favicon-Elcuarto-1-32x32.png" sizes="32x32">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
@@ -290,6 +291,12 @@
     const sidebarNav = document.getElementById('sidebar-nav');
     const sectionTitle = document.getElementById('section-title');
     const sections = document.querySelectorAll('.section-content');
+    // --- BLOG EDITOR ELEMENTS ---
+    const editorRichContainer = document.getElementById('editor-rich-container');
+    const editorHtmlContainer = document.getElementById('editor-html-container');
+    const editorModeRichBtn = document.getElementById('editor-mode-rich');
+    const editorModeHtmlBtn = document.getElementById('editor-mode-html');
+    const htmlTextArea = document.getElementById('post-html-editor');
     
     // --- QUILL EDITOR INITIALIZATION (ROBUST) ---
     let propertyQuill, postQuill;
@@ -815,6 +822,30 @@
         postModal.classList.remove('hidden');
     };
     const closePostModal = () => postModal.classList.add('hidden');
+    // --- BLOG EDITOR SWITCH LOGIC ---
+    if(editorModeRichBtn && editorModeHtmlBtn) {
+        editorModeRichBtn.addEventListener('click', () => {
+          editorRichContainer.classList.remove('hidden');
+          editorHtmlContainer.classList.add('hidden');
+          editorModeRichBtn.classList.replace('bg-gray-200', 'bg-blue-600');
+          editorModeRichBtn.classList.replace('text-gray-700', 'text-white');
+          editorModeHtmlBtn.classList.replace('bg-blue-600', 'bg-gray-200');
+          editorModeHtmlBtn.classList.replace('text-white', 'text-gray-700');
+          // Copia el contenido de HTML a Visual
+          if(postQuill && htmlTextArea) postQuill.root.innerHTML = htmlTextArea.value;
+        });
+
+        editorModeHtmlBtn.addEventListener('click', () => {
+          editorHtmlContainer.classList.remove('hidden');
+          editorRichContainer.classList.add('hidden');
+          editorModeHtmlBtn.classList.replace('bg-gray-200', 'bg-blue-600');
+          editorModeHtmlBtn.classList.replace('text-gray-700', 'text-white');
+          editorModeRichBtn.classList.replace('bg-blue-600', 'bg-gray-200');
+          editorModeRichBtn.classList.replace('text-white', 'text-gray-700');
+          // Copia el contenido de Visual a HTML
+          if(postQuill && htmlTextArea) htmlTextArea.value = postQuill.root.innerHTML;
+        });
+    }
     addPostBtn?.addEventListener('click', () => openPostModal());
     document.getElementById('close-post-modal-btn')?.addEventListener('click', closePostModal);
     document.getElementById('cancel-post-btn')?.addEventListener('click', closePostModal);
