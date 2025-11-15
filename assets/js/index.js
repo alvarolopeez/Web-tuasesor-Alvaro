@@ -272,6 +272,9 @@ reviewForm.addEventListener('submit', async (e) => {
 // Cargar reseñas al iniciar la página
 loadReviews();
 
+// Cargar propiedades en venta al iniciar la página
+loadForSale();
+
 
 // DOM scripts (no-module) moved to same file but will be executed as part of module for convenience
 
