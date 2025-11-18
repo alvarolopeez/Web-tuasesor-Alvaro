@@ -41,6 +41,19 @@ if (propertyQuillEditorEl) { propertyQuill = new Quill(propertyQuillEditorEl, { 
 const postQuillEditorEl = document.getElementById('post-quill-editor');
 if (postQuillEditorEl) { postQuill = new Quill(postQuillEditorEl, { theme: 'snow' }); }
 
+// === NUEVOS ELEMENTOS GLOBALES DEL EDITOR DE VALORACIÓN ===
+const mapEditorEl = document.getElementById('map-editor');
+const zoneModal = document.getElementById('zone-modal');
+const closeZoneModalBtn = document.getElementById('close-zone-modal-btn');
+const zoneForm = document.getElementById('zone-form');
+const zoneListContainer = document.getElementById('zone-list-container');
+
+let map;
+let drawnItems; // Capa para guardar los dibujos de polígonos
+
+// Coordenadas iniciales centradas en Sevilla (Macarena)
+const SEVILLE_COORDS = [37.4045, -5.9873];
+
 function navigateToSection(sectionName) {
     sections.forEach(s => s.classList.add('hidden'));
     const sectionElement = document.getElementById(`${sectionName}-section`);
@@ -54,6 +67,10 @@ function navigateToSection(sectionName) {
     if (navLink) navLink.classList.add('active');
     const fetchMap = { properties: fetchProperties, reviews: fetchReviews, blog: fetchPosts, valuations: fetchValuations, buyers: fetchBuyers };
     if (fetchMap[sectionName]) fetchMap[sectionName]();
+    // Si la sección es la configuración de valoración, inicializar el mapa
+    if (sectionName === 'valuation-config' && mapEditorEl && !map) {
+        initMapEditor();
+    }
 }
 
 // FETCH FUNCTIONS
@@ -217,6 +234,243 @@ logoutButton.addEventListener('click', () => signOut(auth));
 sidebarNav.addEventListener('click', (e) => {
     if (e.target.tagName === 'A' && e.target.dataset.section) { e.preventDefault(); navigateToSection(e.target.dataset.section); }
 });
+
+// ======================================================
+// === LÓGICA DEL EDITOR DE ZONAS DE VALORACIÓN (VMS) ===
+// ======================================================
+
+function initMapEditor() {
+    if (!mapEditorEl) return;
+    
+    // 1. Inicializar Mapa Leaflet
+    map = L.map('map-editor').setView(SEVILLE_COORDS, 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    // 2. Inicializar Dibujo (Leaflet.draw)
+    drawnItems = new L.FeatureGroup();
+    map.addLayer(drawnItems);
+
+    const drawControl = new L.Control.Draw({
+        edit: {
+            featureGroup: drawnItems
+        },
+        draw: {
+            polygon: {
+                allowIntersection: false,
+                drawError: {
+                    color: '#e11d48',
+                    message: '¡Error! No puedes cruzar las líneas del polígono.'
+                },
+                shapeOptions: {
+                    color: '#22c55e' // Verde de zona
+                }
+            },
+            marker: false,
+            polyline: false,
+            circle: false,
+            rectangle: false,
+            circlemarker: false
+        }
+    });
+    map.addControl(drawControl);
+    
+    // 3. EVENTOS DE DIBUJO
+    
+    // Cuando el usuario ha terminado de dibujar un polígono
+    map.on(L.Draw.Event.CREATED, (e) => {
+        const layer = e.layer;
+        drawnItems.addLayer(layer);
+        
+        // Convertir la geometría del polígono a formato GeoJSON para guardar
+        const geoJson = layer.toGeoJSON();
+        
+        // Abrir modal de configuración
+        openZoneModal(null, geoJson);
+    });
+    
+    // Cuando se borra un polígono (desde el mapa)
+    map.on(L.Draw.Event.DELETED, (e) => {
+        e.layers.eachLayer(async (layer) => {
+            const zoneId = layer.options.zoneId;
+            if (zoneId) {
+                if (confirm(`¿Seguro que quieres borrar la zona ${layer.options.zoneName}?`)) {
+                    await deleteZone(zoneId);
+                } else {
+                    // Si cancela, volvemos a añadir la capa (es un truco, ya que Leaflet la borra automáticamente)
+                    drawnItems.addLayer(layer); 
+                }
+            }
+        });
+    });
+
+    // Cargar las zonas existentes
+    fetchValuationZones(true);
+}
+
+// -------------------------------------------------------------------
+// FIREBASE CRUD ZONAS
+// -------------------------------------------------------------------
+
+const openZoneModal = (zone = null, geoJson = null) => {
+    zoneForm.reset();
+    document.getElementById('zone-modal-title').textContent = zone ? 'Editar Zona: ' + zone.name : 'Nueva Zona';
+    
+    if (zone) {
+        document.getElementById('zone-id').value = zone.id;
+        document.getElementById('zone-name').value = zone.name;
+        document.getElementById('base-price').value = zone.basePrice;
+        document.getElementById('avg-sqm').value = zone.avgSqm || '';
+        document.getElementById('corr-elevator').value = zone.modifiers.elevator || '';
+        document.getElementById('corr-garage').value = zone.modifiers.garage || '';
+        document.getElementById('corr-reformar').value = zone.modifiers.reformar || '';
+        document.getElementById('corr-reformado').value = zone.modifiers.reformado || '';
+        document.getElementById('zone-geometry').value = JSON.stringify(zone.geometry);
+    } else if (geoJson) {
+        // Nueva zona dibujada
+        document.getElementById('zone-id').value = '';
+        document.getElementById('zone-geometry').value = JSON.stringify(geoJson);
+    }
+
+    zoneModal.classList.remove('hidden');
+};
+
+const closeZoneModal = () => {
+    zoneModal.classList.add('hidden');
+    // Eliminar el polígono de la capa dibujada si el usuario cancela una nueva creación
+    if (!document.getElementById('zone-id').value) {
+        drawnItems.eachLayer(layer => {
+            // Buscamos la capa sin ID (la que acaba de dibujar) y la borramos
+            if (!layer.options.zoneId) {
+                drawnItems.removeLayer(layer);
+            }
+        });
+    }
+    fetchValuationZones(true);
+};
+
+closeZoneModalBtn?.addEventListener('click', closeZoneModal);
+document.getElementById('cancel-zone-btn')?.addEventListener('click', closeZoneModal);
+
+zoneForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const saveButton = document.getElementById('save-zone-btn');
+    saveButton.disabled = true; saveButton.textContent = 'Guardando...';
+
+    try {
+        const id = document.getElementById('zone-id').value;
+        const geometry = JSON.parse(document.getElementById('zone-geometry').value);
+
+        const zoneData = {
+            name: document.getElementById('zone-name').value,
+            basePrice: parseFloat(document.getElementById('base-price').value) || 0,
+            avgSqm: parseInt(document.getElementById('avg-sqm').value) || 0,
+            geometry: geometry,
+            modifiers: {
+                elevator: parseFloat(document.getElementById('corr-elevator').value) || 0,
+                garage: parseFloat(document.getElementById('corr-garage').value) || 0,
+                reformar: parseFloat(document.getElementById('corr-reformar').value) || 0,
+                reformado: parseFloat(document.getElementById('corr-reformado').value) || 0
+            },
+            updatedAt: serverTimestamp()
+        };
+
+        if (id) {
+            await updateDoc(doc(db, "zonas_valoracion", id), zoneData);
+        } else {
+            zoneData.createdAt = serverTimestamp();
+            await addDoc(collection(db, "zonas_valoracion"), zoneData);
+        }
+
+        closeZoneModal();
+        alert('Zona guardada correctamente.');
+    } catch (error) {
+        console.error("Error al guardar zona:", error);
+        alert("Error al guardar zona: " + (error.message || error));
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = 'Guardar Zona';
+    }
+});
+
+const deleteZone = async (id) => {
+    try {
+        await deleteDoc(doc(db, "zonas_valoracion", id));
+        alert('Zona borrada correctamente.');
+        fetchValuationZones(true);
+    } catch (err) {
+        console.error("Error borrando zona:", err);
+        alert('Error borrando zona: ' + err.message);
+    }
+};
+
+const fetchValuationZones = async (isMapInit = false) => {
+    zoneListContainer.innerHTML = '<p id="loading-zones" class="text-center text-gray-500">Cargando zonas...</p>';
+    if (isMapInit && drawnItems) {
+        drawnItems.clearLayers();
+    }
+    
+    try {
+        const q = query(collection(db, "zonas_valoracion"), orderBy("basePrice", "desc"));
+        const snapshot = await getDocs(q);
+        
+        zoneListContainer.innerHTML = '';
+        if (snapshot.empty) {
+            zoneListContainer.innerHTML = '<p class="text-center text-gray-500">Aún no hay zonas creadas.</p>';
+            return;
+        }
+
+        const listDiv = document.createElement('div');
+        listDiv.className = 'space-y-3';
+
+        snapshot.forEach((docSnap) => {
+            const z = { id: docSnap.id, ...docSnap.data() };
+            const geometry = z.geometry.geometry.coordinates[0];
+            
+            // 1. DIBUJAR EN EL MAPA
+            const polygon = L.polygon(geometry.map(coord => [coord[1], coord[0]]), {
+                color: '#22c55e',
+                weight: 3,
+                opacity: 0.7,
+                fillOpacity: 0.3,
+                zoneId: z.id, // Guardamos el ID de Firebase en la capa
+                zoneName: z.name
+            }).addTo(drawnItems);
+            
+            // Permitir edición/borrado de la capa dibujada
+            polygon.editing.enable();
+            
+            // 2. CREAR LISTA VISUAL
+            const item = document.createElement('div');
+            item.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-md border';
+            item.innerHTML = `
+                <div>
+                    <p class="font-semibold text-gray-800">${z.name}</p>
+                    <p class="text-sm text-gray-600">${z.basePrice.toLocaleString('es-ES')} €/m² | Modificadores: ${Object.keys(z.modifiers).length}</p>
+                </div>
+                <div class="space-x-2">
+                    <button data-id="${z.id}" data-action="edit" class="text-sm text-blue-600 hover:underline">Editar</button>
+                    <button data-id="${z.id}" data-action="delete" class="text-sm text-red-600 hover:underline">Borrar</button>
+                </div>
+            `;
+            
+            item.querySelector('[data-action="edit"]').onclick = () => openZoneModal(z);
+            item.querySelector('[data-action="delete"]').onclick = () => {
+                if(confirm(`¿Seguro que quieres borrar la zona "${z.name}"?`)) {
+                    deleteZone(z.id);
+                }
+            };
+            
+            listDiv.appendChild(item);
+        });
+
+        zoneListContainer.appendChild(listDiv);
+    } catch (err) {
+        console.error("Error cargando zonas de valoración:", err);
+        zoneListContainer.innerHTML = '<p class="text-center text-red-500">Error cargando zonas.</p>';
+    }
+};
 
 // MODALS & CRUD
 const propertyModal = document.getElementById('property-modal');
