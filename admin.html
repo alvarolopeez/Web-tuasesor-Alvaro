@@ -53,6 +53,7 @@
                         <a href="#" data-section="blog" class="nav-link block px-4 py-2 text-gray-600 hover:bg-gray-200">Blog</a>
                         <a href="#" data-section="valuations" class="nav-link block px-4 py-2 text-gray-600 hover:bg-gray-200">Solicitudes Valoración</a>
                         <a href="#" data-section="buyers" class="nav-link block px-4 py-2 text-gray-600 hover:bg-gray-200">Contactos Compradores</a>
+                        <a href="#" data-section="valuation-config" class="nav-link block px-4 py-2 font-bold text-green-600 hover:bg-green-100">💰 Config. Valoración</a>
                     </nav>
                 </aside>
                 <div class="flex-1 flex flex-col overflow-hidden">
@@ -154,6 +155,75 @@
                                 </table>
                             </div>
                         </div>
+                        <div id="valuation-config-section" class="section-content hidden">
+                            <h3 class="text-2xl font-bold mb-4">Editor de Zonas y Precios (VMS)</h3>
+                            <p class="text-gray-600 mb-6">Dibuja polígonos sobre el mapa para asignar un precio base por m² a esa micro-zona.</p>
+    
+                            <div id="map-editor" class="bg-white p-4 rounded-lg shadow" style="height: 600px;"></div>
+
+                            <div class="mt-8">
+                                <h4 class="text-xl font-bold mb-4">Zonas Creadas</h4>
+                                <div id="zone-list-container" class="bg-white p-4 rounded-lg shadow">
+                                    <p id="loading-zones" class="text-center text-gray-500">Cargando zonas...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="zone-modal" class="hidden fixed inset-0 modal-bg z-50 flex items-center justify-center p-4">
+                            <div class="bg-white rounded-lg shadow-xl w-full max-w-xl">
+                                 <div class="p-6 border-b flex justify-between items-center bg-blue-50">
+                                    <h3 id="zone-modal-title" class="text-xl font-bold text-blue-800">Definir Precios del Polígono</h3>
+                                    <button id="close-zone-modal-btn" class="text-2xl text-gray-700">&times;</button>
+                                </div>
+                                <form id="zone-form" class="p-6 space-y-4">
+                                    <input type="hidden" id="zone-id">
+                                    <input type="hidden" id="zone-geometry">
+            
+                                    <div>
+                                        <label for="zone-name" class="font-semibold text-sm">Nombre de la Zona (Ej: Macarena - Pío XII)</label>
+                                        <input type="text" id="zone-name" required class="input-base">
+                                    </div>
+            
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label for="base-price" class="font-semibold text-sm">Precio Base por m² (€)</label>
+                                            <input type="number" id="base-price" required class="input-base" placeholder="Ej: 1850">
+                                        </div>
+                                    <div>
+                                        <label for="avg-sqm" class="font-semibold text-sm">M² promedio de referencia</label>
+                                        <input type="number" id="avg-sqm" class="input-base" placeholder="Ej: 75">
+                                    </div>
+                                </div>
+
+                                <h4 class="font-bold pt-2 border-t mt-4">Factores de Corrección (%)</h4>
+                                <p class="text-sm text-gray-500 mb-2">Define el porcentaje que se sumará o restará a la valoración si se cumple la condición.</p>
+            
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="corr-elevator" class="font-semibold text-sm">Ascensor (+/- %)</label>
+                                        <input type="number" id="corr-elevator" class="input-base" placeholder="Ej: 10 (para +10%)">
+                                    </div>
+                                <div>
+                                    <label for="corr-garage" class="font-semibold text-sm">Garaje (+/- %)</label>
+                                    <input type="number" id="corr-garage" class="input-base" placeholder="Ej: 8 (para +8%)">
+                                </div>
+                                <div>
+                                    <label for="corr-reformar" class="font-semibold text-sm">A Reformar (+/- %)</label>
+                                    <input type="number" id="corr-reformar" class="input-base" placeholder="Ej: -20 (para -20%)">
+                                </div>
+                                <div>
+                                    <label for="corr-reformado" class="font-semibold text-sm">Reformado (+/- %)</label>
+                                    <input type="number" id="corr-reformado" class="input-base" placeholder="Ej: 15 (para +15%)">
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex justify-end space-x-4 border-t">
+                                <button type="button" id="cancel-zone-btn" class="px-4 py-2 font-bold text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">Cancelar</button>
+                                <button type="submit" id="save-zone-btn" class="px-4 py-2 font-bold text-white bg-green-600 rounded-md hover:bg-green-700">Guardar Zona</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
                     </main>
                 </div>
             </div>
@@ -353,6 +423,11 @@
                 </form>
             </div>
         </div>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+        <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script> 
         <script type="module" src="assets/js/admin.js"></script>
     </body>
 </html>
